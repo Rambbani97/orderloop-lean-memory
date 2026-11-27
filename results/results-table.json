@@ -71,5 +71,93 @@
       "meko_searches_total": 36
     },
     "reduction_factor_tokens_per_passing_ticket": 2.52
+  },
+  "significance": {
+    "method": "Per-ticket means across 3 runs per condition; paired t-test (two-sided) + percentile bootstrap 95% CI (10,000 resamples, seed 20261128) on LEAN minus BASE. Human rating: Welch t-test + bootstrap CI, independent groups.",
+    "unit_of_analysis": "ticket (n=36). The 3 runs solve the same 36 tickets, so 108 run-observations are NOT independent; per-ticket means are the unit.",
+    "caveats": [
+      "Same 36 tickets in both conditions, so paired tests are valid, but the 3 runs per condition share tickets \u2014 run-to-run variation within a ticket is averaged out, not modelled.",
+      "Quality is an auto rubric score (0-100), not a human gold standard; the blind human rating is the independent check.",
+      "Tokens are exact API usage counts, not estimates.",
+      "Human rating groups are independent samples (different items per condition), hence Welch, not paired."
+    ],
+    "quality": {
+      "label": "quality_auto_per_ticket_mean",
+      "n_tickets": 36,
+      "base_mean": 67.32,
+      "lean_mean": 74.49,
+      "mean_diff_lean_minus_base": 7.17,
+      "median_diff": 4.9,
+      "sd_diff": 15.09,
+      "paired_t": 2.849,
+      "p_two_sided": 0.007295181187854067,
+      "p_two_sided_rounded": 0.0073,
+      "bootstrap_95ci_diff": [
+        2.46,
+        12.11
+      ],
+      "bootstrap_n": 10000,
+      "bootstrap_seed": 20261128,
+      "shapiro_wilk_diff": {
+        "W": 0.966,
+        "p": 0.3339
+      },
+      "n_tickets_lean_better": 22,
+      "n_tickets_base_better": 12,
+      "n_tickets_tied": 2
+    },
+    "tokens": {
+      "label": "total_tokens_per_ticket_mean",
+      "n_tickets": 36,
+      "base_mean": 21609.31,
+      "lean_mean": 7713.68,
+      "mean_diff_lean_minus_base": -13895.63,
+      "median_diff": -13752.33,
+      "sd_diff": 1198.49,
+      "paired_t": -69.566,
+      "p_two_sided": 4.081956401071739e-39,
+      "p_two_sided_rounded": 0.0,
+      "bootstrap_95ci_diff": [
+        -14297.51,
+        -13519.28
+      ],
+      "bootstrap_n": 10000,
+      "bootstrap_seed": 20261128,
+      "shapiro_wilk_diff": {
+        "W": 0.951,
+        "p": 0.1086
+      },
+      "n_tickets_lean_better": 0,
+      "n_tickets_base_better": 36,
+      "n_tickets_tied": 0,
+      "token_ratio": {
+        "ratio_of_means_lean_over_base": 0.357,
+        "mean_per_ticket_ratio": 0.357,
+        "median_per_ticket_ratio": 0.371,
+        "bootstrap_95ci_mean_ratio": [
+          0.338,
+          0.375
+        ],
+        "savings_factor": 2.8
+      }
+    },
+    "human_rating": {
+      "label": "human_blind_rating",
+      "n_base": 36,
+      "n_lean": 36,
+      "base_mean": 66.81,
+      "lean_mean": 75.28,
+      "mean_diff_lean_minus_base": 8.47,
+      "welch_t": 3.471,
+      "p_two_sided": 0.0008962419575305721,
+      "p_two_sided_rounded": 0.0009,
+      "bootstrap_95ci_diff": [
+        3.89,
+        13.06
+      ],
+      "bootstrap_n": 10000,
+      "bootstrap_seed": 20261128,
+      "note": "Two independent groups (different sampled items per condition). Human scores are coarse (41/72 exactly 70, quick-tap values); the gap is still meaningful because both conditions were rated the same way."
+    }
   }
 }

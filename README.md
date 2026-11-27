@@ -29,7 +29,8 @@ abstention where it would hurt.
 
 ## Live demo
 
-Deployed on Render (free tier) from this repo — see `render.yaml`.
+Live static demo (results, charts, methodology): https://rambbani-orderloop-lean-memory.static.hf.space/ — hosted as a free Hugging Face Static Space from `hf-static/` in this repo.
+
 The demo runs with the stub LLM + FakeMeko (no credentials, $0), so anyone
 can open it, run a ticket in condition BASE or LEAN, and approve a fix into
 memory from the dashboard.
@@ -162,6 +163,27 @@ shuffled, condition hidden): human mean BASE 66.81 vs LEAN 75.28
 (gap **+8.47**); human pass rate BASE 75.0% vs LEAN 94.4%. The human gap
 (+8.47) matches the automatic-rubric gap on the same sample (+8.07), so
 the quality advantage is not a rubric artefact.
+
+### Statistical significance
+
+Unit of analysis is the **ticket (n = 36)**, not the run observation:
+the same 36 tickets were solved in 3 runs per condition, so per-ticket
+means across the 3 runs are the units. Tests are two-sided; full numbers
+in `results/significance.json` (`scripts/significance.py` reproduces them).
+
+| test | result |
+|---|---|
+| Quality (auto rubric), LEAN − BASE per ticket | **+7.17, 95% CI [2.46, 12.11], paired t = 2.85, p = 0.0073** — LEAN better on 22/36 tickets, BASE better on 12, tied 2 |
+| Tokens/task, LEAN − BASE per ticket | **−13,896, 95% CI [−14,298, −13,519], paired t = −69.57, p < 0.0001** — LEAN cheaper on 36/36 tickets; ratio LEAN/BASE 0.357, 95% CI [0.338, 0.375] |
+| Blind human rating, LEAN − BASE | **+8.47, 95% CI [3.89, 13.06], Welch t = 3.47, p = 0.0009** (two independent groups, n = 36 each) |
+
+Normality of the paired differences is acceptable (Shapiro–Wilk:
+quality W = 0.966, p = 0.33; tokens W = 0.951, p = 0.11), and the
+bootstrap CIs (10,000 resamples) agree with the t-tests. Caveats:
+run-to-run variation within a ticket is averaged out, not modelled;
+quality is an auto-rubric score, so the blind human rating is the
+independent check; human scores are coarse (41/72 exactly 70), but both
+conditions were rated the same way.
 
 Trade-off to note: LEAN is slower per ticket (39.5 vs 17.6 sec/ticket)
 — it trades latency for tokens and quality.
