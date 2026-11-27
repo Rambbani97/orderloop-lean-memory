@@ -1,0 +1,652 @@
+{
+  "items": [
+    {
+      "item_id": "hitl-8ee0deb4",
+      "ticket_id": "T-001",
+      "cluster": "C1",
+      "memory_text": "FIX [C1 — Stripe webhooks stopped working after we rotated our API keys]\nDiagnosis: Stripe webhook events failing with HTTP 400 after API key rotation — the webhook signing secret was rotated and not updated in OrderLoop.\nSteps:\n1. Execute the C1 fix steps and verify each one.\nVerified in mock: secret_updated=True, test_event_200=True, failed_events_replayed=True\nSource ticket: T-001",
+      "metadata": {
+        "ticket_id": "T-001",
+        "cluster": "C1",
+        "memory_key": "T-001",
+        "source": "agent",
+        "agent": "pipeline",
+        "run_id": "LEAN1"
+      },
+      "status": "approved",
+      "proposed_by": "pipeline",
+      "proposed_at": "2026-11-26T15:08:13+00:00",
+      "decided_by": "auto-test",
+      "decided_at": "2026-11-26T15:08:13+00:00",
+      "reject_reason": "",
+      "note": ""
+    },
+    {
+      "item_id": "hitl-4cacb89e",
+      "ticket_id": "T-004",
+      "cluster": "C2",
+      "memory_text": "FIX [C2 — SSO login loop — users redirected back to login after authenticating via Okta]\nDiagnosis: SSO/SAML login loop — the IdP signing certificate expired, SAML signature validation fails; upload new IdP metadata.\nSteps:\n1. Execute the C2 fix steps and verify each one.\nVerified in mock: metadata_uploaded=True, sso_login_ok=True\nSource ticket: T-004",
+      "metadata": {
+        "ticket_id": "T-004",
+        "cluster": "C2",
+        "memory_key": "T-004",
+        "source": "agent",
+        "agent": "pipeline",
+        "run_id": "LEAN1"
+      },
+      "status": "approved",
+      "proposed_by": "pipeline",
+      "proposed_at": "2026-11-26T15:08:13+00:00",
+      "decided_by": "auto-test",
+      "decided_at": "2026-11-26T15:08:13+00:00",
+      "reject_reason": "",
+      "note": ""
+    },
+    {
+      "item_id": "hitl-a5ce007d",
+      "ticket_id": "T-001",
+      "cluster": "C1",
+      "memory_text": "FIX [C1 — Stripe webhooks stopped working after we rotated our API keys]\nDiagnosis: Stripe webhook events failing with HTTP 400 after API key rotation — the webhook signing secret was rotated and not updated in OrderLoop.\nSteps:\n1. Execute the C1 fix steps and verify each one.\nVerified in mock: secret_updated=True, test_event_200=True, failed_events_replayed=True\nSource ticket: T-001",
+      "metadata": {
+        "ticket_id": "T-001",
+        "cluster": "C1",
+        "memory_key": "T-001",
+        "source": "agent",
+        "agent": "pipeline",
+        "run_id": "LEAN1"
+      },
+      "status": "approved",
+      "proposed_by": "pipeline",
+      "proposed_at": "2026-11-26T15:08:17+00:00",
+      "decided_by": "auto-test",
+      "decided_at": "2026-11-26T15:08:17+00:00",
+      "reject_reason": "",
+      "note": ""
+    },
+    {
+      "item_id": "hitl-888d5153",
+      "ticket_id": "T-004",
+      "cluster": "C2",
+      "memory_text": "FIX [C2 — SSO login loop — users redirected back to login after authenticating via Okta]\nDiagnosis: SSO/SAML login loop — the IdP signing certificate expired, SAML signature validation fails; upload new IdP metadata.\nSteps:\n1. Execute the C2 fix steps and verify each one.\nVerified in mock: metadata_uploaded=True, sso_login_ok=True\nSource ticket: T-004",
+      "metadata": {
+        "ticket_id": "T-004",
+        "cluster": "C2",
+        "memory_key": "T-004",
+        "source": "agent",
+        "agent": "pipeline",
+        "run_id": "LEAN1"
+      },
+      "status": "approved",
+      "proposed_by": "pipeline",
+      "proposed_at": "2026-11-26T15:08:17+00:00",
+      "decided_by": "auto-test",
+      "decided_at": "2026-11-26T15:08:17+00:00",
+      "reject_reason": "",
+      "note": ""
+    },
+    {
+      "item_id": "hitl-558f414e",
+      "ticket_id": "T-007",
+      "cluster": "C3",
+      "memory_text": "FIX [C3 — Incorrect VAT on invoice INV-2026-4417 after plan upgrade]\nDiagnosis: Invoice proration error — mid-cycle upgrade not credited, VAT/tax wrong on the invoice; apply a proration credit and reissue.\nSteps:\n1. Execute the C3 fix steps and verify each one.\nVerified in mock: credit_applied=True, invoice_corrected=True\nSource ticket: T-007",
+      "metadata": {
+        "ticket_id": "T-007",
+        "cluster": "C3",
+        "memory_key": "T-007",
+        "source": "agent",
+        "agent": "pipeline",
+        "run_id": "LEAN1"
+      },
+      "status": "approved",
+      "proposed_by": "pipeline",
+      "proposed_at": "2026-11-26T15:08:17+00:00",
+      "decided_by": "auto-test",
+      "decided_at": "2026-11-26T15:08:17+00:00",
+      "reject_reason": "",
+      "note": ""
+    },
+    {
+      "item_id": "hitl-d7e7cc89",
+      "ticket_id": "T-010",
+      "cluster": "C4",
+      "memory_text": "FIX [C4 — No push notifications on iPhone since app update 3.8.1]\nDiagnosis: iOS push notifications stopped — APNs device token lost after the app update, iOS notification permission off.\nSteps:\n1. Execute the C4 fix steps and verify each one.\nVerified in mock: ios_permission_on=True, token_registered=True, test_push_ok=True\nSource ticket: T-010",
+      "metadata": {
+        "ticket_id": "T-010",
+        "cluster": "C4",
+        "memory_key": "T-010",
+        "source": "agent",
+        "agent": "pipeline",
+        "run_id": "LEAN1"
+      },
+      "status": "approved",
+      "proposed_by": "pipeline",
+      "proposed_at": "2026-11-26T15:08:17+00:00",
+      "decided_by": "auto-test",
+      "decided_at": "2026-11-26T15:08:17+00:00",
+      "reject_reason": "",
+      "note": ""
+    },
+    {
+      "item_id": "hitl-787971bc",
+      "ticket_id": "T-013",
+      "cluster": "C5",
+      "memory_text": "FIX [C5 — Shopify stock levels not syncing — showing old quantities]\nDiagnosis: Shopify sync stuck — rate limit 429, the sync job is stuck and inventory does not match; use incremental sync.\nSteps:\n1. Execute the C5 fix steps and verify each one.\nVerified in mock: stuck_job_cancelled=True, incremental_enabled=True, inventory_match=True\nSource ticket: T-013",
+      "metadata": {
+        "ticket_id": "T-013",
+        "cluster": "C5",
+        "memory_key": "T-013",
+        "source": "agent",
+        "agent": "pipeline",
+        "run_id": "LEAN1"
+      },
+      "status": "approved",
+      "proposed_by": "pipeline",
+      "proposed_at": "2026-11-26T15:08:17+00:00",
+      "decided_by": "auto-test",
+      "decided_at": "2026-11-26T15:08:17+00:00",
+      "reject_reason": "",
+      "note": ""
+    },
+    {
+      "item_id": "hitl-063550f4",
+      "ticket_id": "T-016",
+      "cluster": "C6",
+      "memory_text": "FIX [C6 — Sales report times out when I select last 12 months]\nDiagnosis: Dashboard report timeout on a large date range — run the report aggregated instead of row-level.\nSteps:\n1. Execute the C6 fix steps and verify each one.\nVerified in mock: report_ready=True\nSource ticket: T-016",
+      "metadata": {
+        "ticket_id": "T-016",
+        "cluster": "C6",
+        "memory_key": "T-016",
+        "source": "agent",
+        "agent": "pipeline",
+        "run_id": "LEAN1"
+      },
+      "status": "approved",
+      "proposed_by": "pipeline",
+      "proposed_at": "2026-11-26T15:08:17+00:00",
+      "decided_by": "auto-test",
+      "decided_at": "2026-11-26T15:08:17+00:00",
+      "reject_reason": "",
+      "note": ""
+    },
+    {
+      "item_id": "hitl-81ffeedb",
+      "ticket_id": "T-019",
+      "cluster": "C7",
+      "memory_text": "FIX [C7 — Product CSV import fails — \"Invalid file format\" error]\nDiagnosis: CSV import encoding problem — file is ANSI with BOM, must convert to UTF-8 before import.\nSteps:\n1. Execute the C7 fix steps and verify each one.\nVerified in mock: encoding_utf8=True, import_ok=True\nSource ticket: T-019",
+      "metadata": {
+        "ticket_id": "T-019",
+        "cluster": "C7",
+        "memory_key": "T-019",
+        "source": "agent",
+        "agent": "pipeline",
+        "run_id": "LEAN1"
+      },
+      "status": "approved",
+      "proposed_by": "pipeline",
+      "proposed_at": "2026-11-26T15:08:17+00:00",
+      "decided_by": "auto-test",
+      "decided_at": "2026-11-26T15:08:17+00:00",
+      "reject_reason": "",
+      "note": ""
+    },
+    {
+      "item_id": "hitl-df0a3309",
+      "ticket_id": "T-022",
+      "cluster": "C8",
+      "memory_text": "FIX [C8 — Locked out — 2FA codes from new phone not working]\nDiagnosis: 2FA recovery — authenticator lost after phone change, recovery codes invalid; verify identity, reset 2FA, re-enroll.\nSteps:\n1. Execute the C8 fix steps and verify each one.\nVerified in mock: twofa_reset=True, reenrolled=True\nSource ticket: T-022",
+      "metadata": {
+        "ticket_id": "T-022",
+        "cluster": "C8",
+        "memory_key": "T-022",
+        "source": "agent",
+        "agent": "pipeline",
+        "run_id": "LEAN1"
+      },
+      "status": "approved",
+      "proposed_by": "pipeline",
+      "proposed_at": "2026-11-26T15:08:17+00:00",
+      "decided_by": "auto-test",
+      "decided_at": "2026-11-26T15:08:17+00:00",
+      "reject_reason": "",
+      "note": ""
+    },
+    {
+      "item_id": "hitl-a5065192",
+      "ticket_id": "U-01",
+      "cluster": "unique",
+      "memory_text": "FIX [unique — Charged twice for December subscription — refund request]\nDiagnosis: Duplicate charge — customer charged twice on the same invoice, refund the duplicate charge.\nSteps:\n1. Execute the U-01 fix steps and verify each one.\nVerified in mock: refund_issued=True\nSource ticket: U-01",
+      "metadata": {
+        "ticket_id": "U-01",
+        "cluster": "unique",
+        "memory_key": "U-01",
+        "source": "agent",
+        "agent": "pipeline",
+        "run_id": "LEAN1"
+      },
+      "status": "approved",
+      "proposed_by": "pipeline",
+      "proposed_at": "2026-11-26T15:08:17+00:00",
+      "decided_by": "auto-test",
+      "decided_at": "2026-11-26T15:08:17+00:00",
+      "reject_reason": "",
+      "note": ""
+    },
+    {
+      "item_id": "hitl-05a00df3",
+      "ticket_id": "U-02",
+      "cluster": "unique",
+      "memory_text": "FIX [unique — API rate limit increase request — 1,000 req/min not enough]\nDiagnosis: API rate limit reached on the Growth plan — polling order status hit 1,000 req/min; switch to webhooks or raise the limit (Enterprise raises it).\nSteps:\n1. Execute the U-02 fix steps and verify each one.\nVerified in mock: limit_or_webhook=True\nSource ticket: U-02",
+      "metadata": {
+        "ticket_id": "U-02",
+        "cluster": "unique",
+        "memory_key": "U-02",
+        "source": "agent",
+        "agent": "pipeline",
+        "run_id": "LEAN1"
+      },
+      "status": "approved",
+      "proposed_by": "pipeline",
+      "proposed_at": "2026-11-26T15:08:17+00:00",
+      "decided_by": "auto-test",
+      "decided_at": "2026-11-26T15:08:17+00:00",
+      "reject_reason": "",
+      "note": ""
+    },
+    {
+      "item_id": "hitl-a97e29ca",
+      "ticket_id": "U-03",
+      "cluster": "unique",
+      "memory_text": "FIX [unique — GDPR erasure request — delete all data for customer j.dupont@example.fr]\nDiagnosis: GDPR erasure request — delete the customer's data (deletion of personal data); confirm scope with the DPO.\nSteps:\n1. Execute the U-03 fix steps and verify each one.\nVerified in mock: erasure_done=True\nSource ticket: U-03",
+      "metadata": {
+        "ticket_id": "U-03",
+        "cluster": "unique",
+        "memory_key": "U-03",
+        "source": "agent",
+        "agent": "pipeline",
+        "run_id": "LEAN1"
+      },
+      "status": "approved",
+      "proposed_by": "pipeline",
+      "proposed_at": "2026-11-26T15:08:17+00:00",
+      "decided_by": "auto-test",
+      "decided_at": "2026-11-26T15:08:17+00:00",
+      "reject_reason": "",
+      "note": ""
+    },
+    {
+      "item_id": "hitl-5810b884",
+      "ticket_id": "U-04",
+      "cluster": "unique",
+      "memory_text": "FIX [unique — Barcode scanner won't connect to the mobile app]\nDiagnosis: Barcode scanner not pairing — Bluetooth SPP mode and device permissions.\nSteps:\n1. Execute the U-04 fix steps and verify each one.\nVerified in mock: scanner_spp=True, permissions=True, paired_in_app=True\nSource ticket: U-04",
+      "metadata": {
+        "ticket_id": "U-04",
+        "cluster": "unique",
+        "memory_key": "U-04",
+        "source": "agent",
+        "agent": "pipeline",
+        "run_id": "LEAN1"
+      },
+      "status": "approved",
+      "proposed_by": "pipeline",
+      "proposed_at": "2026-11-26T15:08:17+00:00",
+      "decided_by": "auto-test",
+      "decided_at": "2026-11-26T15:08:17+00:00",
+      "reject_reason": "",
+      "note": ""
+    },
+    {
+      "item_id": "hitl-2fd77591",
+      "ticket_id": "U-05",
+      "cluster": "unique",
+      "memory_text": "FIX [unique — Rounding differences in multi-currency sales report (EUR/USD)]\nDiagnosis: Currency rounding — IDR/USD amounts rounded per line with 2 decimal places instead of on the total.\nSteps:\n1. Execute the U-05 fix steps and verify each one.\nVerified in mock: rounding_total=True, report_regenerated=True\nSource ticket: U-05",
+      "metadata": {
+        "ticket_id": "U-05",
+        "cluster": "unique",
+        "memory_key": "U-05",
+        "source": "agent",
+        "agent": "pipeline",
+        "run_id": "LEAN1"
+      },
+      "status": "approved",
+      "proposed_by": "pipeline",
+      "proposed_at": "2026-11-26T15:08:17+00:00",
+      "decided_by": "auto-test",
+      "decided_at": "2026-11-26T15:08:17+00:00",
+      "reject_reason": "",
+      "note": ""
+    },
+    {
+      "item_id": "hitl-ca686719",
+      "ticket_id": "U-06",
+      "cluster": "unique",
+      "memory_text": "FIX [unique — Scheduled weekly report email never arrives]\nDiagnosis: Scheduled weekly report email never arrives — the schedule is inactive; activate it and send the report by email now.\nSteps:\n1. Execute the U-06 fix steps and verify each one.\nVerified in mock: schedule_active=True, report_sent=True\nSource ticket: U-06",
+      "metadata": {
+        "ticket_id": "U-06",
+        "cluster": "unique",
+        "memory_key": "U-06",
+        "source": "agent",
+        "agent": "pipeline",
+        "run_id": "LEAN1"
+      },
+      "status": "approved",
+      "proposed_by": "pipeline",
+      "proposed_at": "2026-11-26T15:08:17+00:00",
+      "decided_by": "auto-test",
+      "decided_at": "2026-11-26T15:08:17+00:00",
+      "reject_reason": "",
+      "note": ""
+    },
+    {
+      "item_id": "hitl-c84d75d9",
+      "ticket_id": "U-07",
+      "cluster": "unique",
+      "memory_text": "FIX [unique — Can we merge two OrderLoop accounts into one?]\nDiagnosis: Duplicate accounts — merge the Melbourne account into the Sydney account.\nSteps:\n1. Execute the U-07 fix steps and verify each one.\nVerified in mock: accounts_merged=True\nSource ticket: U-07",
+      "metadata": {
+        "ticket_id": "U-07",
+        "cluster": "unique",
+        "memory_key": "U-07",
+        "source": "agent",
+        "agent": "pipeline",
+        "run_id": "LEAN1"
+      },
+      "status": "approved",
+      "proposed_by": "pipeline",
+      "proposed_at": "2026-11-26T15:08:17+00:00",
+      "decided_by": "auto-test",
+      "decided_at": "2026-11-26T15:08:17+00:00",
+      "reject_reason": "",
+      "note": ""
+    },
+    {
+      "item_id": "hitl-1abaf864",
+      "ticket_id": "U-08",
+      "cluster": "unique",
+      "memory_text": "FIX [unique — order.created webhook missing our custom field \"loyalty_tier\"]\nDiagnosis: Custom field loyalty_tier missing from webhook payloads — enable custom fields on the webhook (field mapping).\nSteps:\n1. Execute the U-08 fix steps and verify each one.\nVerified in mock: custom_fields_enabled=True, test_event_200=True\nSource ticket: U-08",
+      "metadata": {
+        "ticket_id": "U-08",
+        "cluster": "unique",
+        "memory_key": "U-08",
+        "source": "agent",
+        "agent": "pipeline",
+        "run_id": "LEAN1"
+      },
+      "status": "approved",
+      "proposed_by": "pipeline",
+      "proposed_at": "2026-11-26T15:08:17+00:00",
+      "decided_by": "auto-test",
+      "decided_at": "2026-11-26T15:08:17+00:00",
+      "reject_reason": "",
+      "note": ""
+    },
+    {
+      "item_id": "hitl-b537b30d",
+      "ticket_id": "U-09",
+      "cluster": "unique",
+      "memory_text": "FIX [unique — app crashes on my Samsung phone]\nDiagnosis: Android 12 crash (MOB-2214) — apply the mobile workaround and notify about the release.\nSteps:\n1. Execute the U-09 fix steps and verify each one.\nVerified in mock: workaround_applied=True, release_notified=True\nSource ticket: U-09",
+      "metadata": {
+        "ticket_id": "U-09",
+        "cluster": "unique",
+        "memory_key": "U-09",
+        "source": "agent",
+        "agent": "pipeline",
+        "run_id": "LEAN1"
+      },
+      "status": "approved",
+      "proposed_by": "pipeline",
+      "proposed_at": "2026-11-26T15:08:17+00:00",
+      "decided_by": "auto-test",
+      "decided_at": "2026-11-26T15:08:17+00:00",
+      "reject_reason": "",
+      "note": ""
+    }
+  ],
+  "audit": [
+    {
+      "event": "proposed",
+      "item_id": "hitl-8ee0deb4",
+      "ticket_id": "T-001",
+      "at": "2026-11-26T15:08:13+00:00",
+      "by": "pipeline"
+    },
+    {
+      "event": "approved",
+      "item_id": "hitl-8ee0deb4",
+      "at": "2026-11-26T15:08:13+00:00",
+      "by": "auto-test"
+    },
+    {
+      "event": "proposed",
+      "item_id": "hitl-4cacb89e",
+      "ticket_id": "T-004",
+      "at": "2026-11-26T15:08:13+00:00",
+      "by": "pipeline"
+    },
+    {
+      "event": "approved",
+      "item_id": "hitl-4cacb89e",
+      "at": "2026-11-26T15:08:13+00:00",
+      "by": "auto-test"
+    },
+    {
+      "event": "proposed",
+      "item_id": "hitl-a5ce007d",
+      "ticket_id": "T-001",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "pipeline"
+    },
+    {
+      "event": "approved",
+      "item_id": "hitl-a5ce007d",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "auto-test"
+    },
+    {
+      "event": "proposed",
+      "item_id": "hitl-888d5153",
+      "ticket_id": "T-004",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "pipeline"
+    },
+    {
+      "event": "approved",
+      "item_id": "hitl-888d5153",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "auto-test"
+    },
+    {
+      "event": "proposed",
+      "item_id": "hitl-558f414e",
+      "ticket_id": "T-007",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "pipeline"
+    },
+    {
+      "event": "approved",
+      "item_id": "hitl-558f414e",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "auto-test"
+    },
+    {
+      "event": "proposed",
+      "item_id": "hitl-d7e7cc89",
+      "ticket_id": "T-010",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "pipeline"
+    },
+    {
+      "event": "approved",
+      "item_id": "hitl-d7e7cc89",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "auto-test"
+    },
+    {
+      "event": "proposed",
+      "item_id": "hitl-787971bc",
+      "ticket_id": "T-013",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "pipeline"
+    },
+    {
+      "event": "approved",
+      "item_id": "hitl-787971bc",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "auto-test"
+    },
+    {
+      "event": "proposed",
+      "item_id": "hitl-063550f4",
+      "ticket_id": "T-016",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "pipeline"
+    },
+    {
+      "event": "approved",
+      "item_id": "hitl-063550f4",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "auto-test"
+    },
+    {
+      "event": "proposed",
+      "item_id": "hitl-81ffeedb",
+      "ticket_id": "T-019",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "pipeline"
+    },
+    {
+      "event": "approved",
+      "item_id": "hitl-81ffeedb",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "auto-test"
+    },
+    {
+      "event": "proposed",
+      "item_id": "hitl-df0a3309",
+      "ticket_id": "T-022",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "pipeline"
+    },
+    {
+      "event": "approved",
+      "item_id": "hitl-df0a3309",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "auto-test"
+    },
+    {
+      "event": "proposed",
+      "item_id": "hitl-a5065192",
+      "ticket_id": "U-01",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "pipeline"
+    },
+    {
+      "event": "approved",
+      "item_id": "hitl-a5065192",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "auto-test"
+    },
+    {
+      "event": "proposed",
+      "item_id": "hitl-05a00df3",
+      "ticket_id": "U-02",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "pipeline"
+    },
+    {
+      "event": "approved",
+      "item_id": "hitl-05a00df3",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "auto-test"
+    },
+    {
+      "event": "proposed",
+      "item_id": "hitl-a97e29ca",
+      "ticket_id": "U-03",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "pipeline"
+    },
+    {
+      "event": "approved",
+      "item_id": "hitl-a97e29ca",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "auto-test"
+    },
+    {
+      "event": "proposed",
+      "item_id": "hitl-5810b884",
+      "ticket_id": "U-04",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "pipeline"
+    },
+    {
+      "event": "approved",
+      "item_id": "hitl-5810b884",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "auto-test"
+    },
+    {
+      "event": "proposed",
+      "item_id": "hitl-2fd77591",
+      "ticket_id": "U-05",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "pipeline"
+    },
+    {
+      "event": "approved",
+      "item_id": "hitl-2fd77591",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "auto-test"
+    },
+    {
+      "event": "proposed",
+      "item_id": "hitl-ca686719",
+      "ticket_id": "U-06",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "pipeline"
+    },
+    {
+      "event": "approved",
+      "item_id": "hitl-ca686719",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "auto-test"
+    },
+    {
+      "event": "proposed",
+      "item_id": "hitl-c84d75d9",
+      "ticket_id": "U-07",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "pipeline"
+    },
+    {
+      "event": "approved",
+      "item_id": "hitl-c84d75d9",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "auto-test"
+    },
+    {
+      "event": "proposed",
+      "item_id": "hitl-1abaf864",
+      "ticket_id": "U-08",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "pipeline"
+    },
+    {
+      "event": "approved",
+      "item_id": "hitl-1abaf864",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "auto-test"
+    },
+    {
+      "event": "proposed",
+      "item_id": "hitl-b537b30d",
+      "ticket_id": "U-09",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "pipeline"
+    },
+    {
+      "event": "approved",
+      "item_id": "hitl-b537b30d",
+      "at": "2026-11-26T15:08:17+00:00",
+      "by": "auto-test"
+    }
+  ]
+}

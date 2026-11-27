@@ -1,0 +1,75 @@
+{
+  "baseline": {
+    "n_runs": 3,
+    "n_tickets": 108,
+    "total_tokens": 2333805,
+    "tokens_per_task": 21609.3,
+    "tokens_per_passing_ticket": 21698.7,
+    "seconds_per_ticket": 17.58,
+    "cost_usd_total": 0.0,
+    "quality_mean": 67.32,
+    "n_passed_quality": 44,
+    "pass_rate": 0.407,
+    "repeat_hit_rate": null,
+    "verified_rate": 0.102,
+    "protocol_violations": 0,
+    "meko_searches_total": 0
+  },
+  "lean": {
+    "n_runs": 3,
+    "n_tickets": 108,
+    "total_tokens": 833077,
+    "tokens_per_task": 7713.7,
+    "tokens_per_passing_ticket": 7877.8,
+    "seconds_per_ticket": 39.5,
+    "cost_usd_total": 0.0,
+    "quality_mean": 74.49,
+    "n_passed_quality": 65,
+    "pass_rate": 0.602,
+    "repeat_hit_rate": 0.833,
+    "verified_rate": 0.324,
+    "protocol_violations": 0,
+    "meko_searches_total": 324
+  },
+  "reduction_factor": {
+    "tokens_per_passing_ticket": 2.75,
+    "tokens_per_task": 2.8,
+    "pct_fewer_tokens_per_passing_ticket": 63.7
+  },
+  "quality_delta_lean_minus_base": 7.17,
+  "probe_12": {
+    "baseline": {
+      "n_runs": 1,
+      "n_tickets": 12,
+      "total_tokens": 260058,
+      "tokens_per_task": 21671.5,
+      "tokens_per_passing_ticket": 21954.0,
+      "seconds_per_ticket": 20.63,
+      "cost_usd_total": 0.0,
+      "quality_mean": 67.24,
+      "n_passed_quality": 3,
+      "pass_rate": 0.25,
+      "repeat_hit_rate": null,
+      "verified_rate": 0.083,
+      "protocol_violations": 0,
+      "meko_searches_total": 0
+    },
+    "lean": {
+      "n_runs": 1,
+      "n_tickets": 12,
+      "total_tokens": 104544,
+      "tokens_per_task": 8712.0,
+      "tokens_per_passing_ticket": 8728.8,
+      "seconds_per_ticket": 25.04,
+      "cost_usd_total": 0.0,
+      "quality_mean": 78.38,
+      "n_passed_quality": 11,
+      "pass_rate": 0.917,
+      "repeat_hit_rate": 1.0,
+      "verified_rate": 0.167,
+      "protocol_violations": 0,
+      "meko_searches_total": 36
+    },
+    "reduction_factor_tokens_per_passing_ticket": 2.52
+  }
+}

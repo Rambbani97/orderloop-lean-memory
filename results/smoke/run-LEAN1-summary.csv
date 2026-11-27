@@ -1,0 +1,6 @@
+group,n,n_passed_quality,m1_seconds_mean,m1_seconds_median,m4_tokens_mean,m4_tokens_median,m5_steps_mean,m8_quality_mean,tpt_passed,hit_rate,abstention_rate,escalation_rate,verified_rate,protocol_violations,m10_cost_usd_total
+first-time,8,8,0.0,0.0,6670.5,6661.0,2.5,100.0,6670.5,,,0.0,1.0,0,0.0
+repeat,16,16,0.0,0.0,6914.12,6972.5,2.5,100.0,6914.1,1.0,,0.0,1.0,0,0.0
+distractor,3,0,0.01,0.01,7692,7626,2.67,45.0,,,0.0,1.0,0.0,0,0.0
+unique,9,9,0.01,0.01,7311.89,7248,1.78,95.74,7311.9,,0.0,0.0,1.0,0,0.0
+all,36,33,0.0,0.0,7024.25,7137.5,2.33,94.35,6963.5,1.0,0.0,0.083,0.917,0,0.0

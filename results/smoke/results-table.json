@@ -1,0 +1,40 @@
+{
+  "baseline": {
+    "n_runs": 1,
+    "n_tickets": 36,
+    "total_tokens": 716738,
+    "tokens_per_task": 19909.4,
+    "tokens_per_passing_ticket": 19896.9,
+    "seconds_per_ticket": 0.0,
+    "cost_usd_total": 0.0,
+    "quality_mean": 94.35,
+    "n_passed_quality": 33,
+    "pass_rate": 0.917,
+    "repeat_hit_rate": null,
+    "verified_rate": 0.917,
+    "protocol_violations": 0,
+    "meko_searches_total": 0
+  },
+  "lean": {
+    "n_runs": 1,
+    "n_tickets": 36,
+    "total_tokens": 252873,
+    "tokens_per_task": 7024.2,
+    "tokens_per_passing_ticket": 6963.5,
+    "seconds_per_ticket": 0.0,
+    "cost_usd_total": 0.0,
+    "quality_mean": 94.35,
+    "n_passed_quality": 33,
+    "pass_rate": 0.917,
+    "repeat_hit_rate": 1.0,
+    "verified_rate": 0.917,
+    "protocol_violations": 0,
+    "meko_searches_total": 108
+  },
+  "reduction_factor": {
+    "tokens_per_passing_ticket": 2.86,
+    "tokens_per_task": 2.83,
+    "pct_fewer_tokens_per_passing_ticket": 65.0
+  },
+  "quality_delta_lean_minus_base": 0.0
+}

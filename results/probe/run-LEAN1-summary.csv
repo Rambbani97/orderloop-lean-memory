@@ -1,0 +1,4 @@
+group,n,n_passed_quality,m1_seconds_mean,m1_seconds_median,m4_tokens_mean,m4_tokens_median,m5_steps_mean,m8_quality_mean,tpt_passed,hit_rate,abstention_rate,escalation_rate,verified_rate,protocol_violations,m10_cost_usd_total
+first-time,4,4,25.67,25.73,9032,8906.5,3.0,78.35,9032.0,,,1.0,0.0,0,0.0
+repeat,8,7,24.72,24.68,8552,8570.0,3.0,78.39,8555.6,1.0,,0.875,0.25,0,0.0
+all,12,11,25.04,24.75,8712,8623.0,3.0,78.38,8728.8,1.0,,0.917,0.167,0,0.0
