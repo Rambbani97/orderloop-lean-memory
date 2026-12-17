@@ -29,7 +29,7 @@ abstention where it would hurt.
 
 ## Live demo
 
-Live static demo (results, charts, methodology): https://rambbani-orderloop-lean-memory.static.hf.space/ — hosted as a free Hugging Face Static Space from `hf-static/` in this repo.
+Live static demo (results, charts, methodology): https://rambbani-orderloop-lean-memory.static.hf.space/ — hosted as a free Hugging Face Static Space from `hf-static/` in this repo. GitHub Pages mirror: https://rambbani97.github.io/orderloop-lean-memory/demo.html. Meko depth evidence (decision traces, token tracking, artifacts): [docs/MEKO_DEPTH.md](docs/MEKO_DEPTH.md).
 
 The demo runs with the stub LLM + FakeMeko (no credentials, $0), so anyone
 can open it, run a ticket in condition BASE or LEAN, and approve a fix into
@@ -126,6 +126,10 @@ Total tokens 833,077 · cost $0 · Meko searches 324 (3 agents × 1
 `context_search` per ticket).
 
 ### Headline: BASE vs LEAN (3 × 36 each)
+
+![Challenge 8 results](docs/charts/polish-lean-results.png)
+
+![Challenge 8 architecture](docs/charts/polish-lean-arch.png)
 
 | metric | BASE | LEAN | delta |
 |---|---|---|---|
