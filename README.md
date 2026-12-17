@@ -188,15 +188,47 @@ conditions were rated the same way.
 Trade-off to note: LEAN is slower per ticket (39.5 vs 17.6 sec/ticket)
 — it trades latency for tokens and quality.
 
+### Latency: where the extra 22 seconds go, and the mitigation path
+
+The 2.2× latency gap is almost entirely retrieval: LEAN makes three
+sequential `context_search` calls per ticket (one per agent, each
+before that agent's step), and each Meko round-trip dominates the
+per-agent wall-clock, while BASE pays zero retrieval time and instead
+spends its budget stuffing the full KB into every prompt. The token
+saving (13,896 tokens/ticket) is bought with those three round-trips.
+
+Mitigations, in order of safety:
+
+1. **Prefetch in parallel with triage.** Triage's search and the KB
+   bucket reads are independent of the ticket body parse; issuing the
+   first search concurrently with ingestion removes one round-trip
+   from the critical path without changing the one-search-per-agent
+   protocol.
+2. **Cache the KB bucket per datapack version.** The 12 KB articles
+   change only when reseeded; caching their snippets locally (keyed by
+   datapack + query terms) removes the KB portion of later searches.
+   Memory hits must stay live — they are the variable under test.
+3. **Smaller top-k with score floor.** The official runs used the
+   default result limit; most prompts only use the top 1–2 hits.
+   Trimming the limit cuts both latency and prompt tokens further.
+
+These are design mitigations with expected savings estimated from the
+run traces (three round-trips ≈ the full 22 s gap); they are **not**
+yet measured in an official run, and the headline numbers above are
+the unmitigated ones. At list prices the trade is still lopsided:
+13,896 fewer tokens per ticket at ~22 s extra wall-clock — for a
+support queue, latency is parallelisable across tickets, tokens are
+billed per ticket.
+
 ## Layout
 
 ```
 app/
-  agents.py       Triage + Specialist (deterministic loop; LLM only plans)
+  agents.py       Triage + Specialist + Verifier (deterministic loop; LLM only plans)
   factory.py      client construction from connector CLIs (CLI + server share it)
   harness.py      A/B replay, protocol enforcement, auto quality proxy, HITL
   hitl.py         human approval queue + audit log
-  kb.py           local KB retriever (condition A baseline)
+  kb.py           local KB retriever (BASE baseline: full KB in context)
   llm.py          Gemini client + deterministic StubLLM (test double)
   meko_client.py  real Meko MCP client + FakeMeko + NullMeko (test doubles)
   metrics.py      metrics M1–M10, aggregation, summary CSV
@@ -209,7 +241,8 @@ data/
 scripts/
   run_experiment.py  CLI harness
   seed_kb.py         upload the 12 KB articles to a Meko datapack (REST)
-  make_charts.py     A vs B charts from run summaries
+  make_charts.py     BASE vs LEAN charts from run summaries
+  build_static_site.py  builds the static results demo (hf-static/)
 tests/            pytest suite (dataset, mock, harness protocol, meko, stub)
 docs/
   ARCHITECTURE.md  system design
@@ -227,8 +260,9 @@ render.yaml       Render Blueprint (free-tier web service)
 
 M1 wall-clock · M2 tokens in · M3 tokens out · M4 total tokens ·
 M5 steps · M6 tool calls · M7 retrieval (hit / miss / correct abstention /
-false reuse) · M8 quality (rubric 0–100; automatic proxy for smoke tests,
-AI-assisted human review for official runs) · M9 escalation · M10 estimated cost.
+false reuse) · M8 quality (rubric 0–100 automatic proxy, plus a blind
+human rating of a 72-item sample for the official runs) · M9 escalation ·
+M10 estimated cost.
 
 ## Rules that are load-bearing
 
