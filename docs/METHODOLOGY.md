@@ -1,112 +1,93 @@
-# Methodology
+# Methodology — OrderLoop Lean Memory (Challenge 8)
 
-Experiment design for ContextCon Theme 2. Full dataset rationale is in
-`hidden_files/dataset-design.md` (repo-private); this file is the public,
-reproducible version.
+## Research question
 
-## Question
+Does shared memory *save* tokens? Theme 2 measured the opposite
+(+41% tokens per passing ticket when memory is added on top of a lean
+pipeline). Challenge 8 inverts the baseline: the naive multi-agent
+handoff (full KB + full history in every prompt) is the expensive
+condition, and Meko retrieval is the lean one. Hypotheses were stated
+before running:
 
-Does shared memory (Meko) make a support agent faster, cheaper and
-shorter on **repeat** tickets — without losing quality, and without
-mis-reusing fixes on look-alike problems?
+- **H1:** LEAN uses ≥30% fewer tokens per passing ticket than BASE.
+- **H2:** LEAN quality is not worse (mean within 5 points; repeat
+  quality equal or better).
+- **H3:** the reduction factor grows with scale (36-ticket factor >
+  12-ticket factor).
 
-## Design — A/B, everything locked except memory
+All three held (H1: 63.7% fewer; H2: +7.17 better; H3: 2.49× → 2.80×).
 
-| | Condition A | Condition B |
-|---|---|---|
-| Memory | none (local KB only) | Meko: 1 `context_search` / ticket |
-| LLM | same model, temperature 0 | same model, temperature 0 |
-| System prompt | same | same + one memory sentence |
-| KB / mock | same 12 articles, same world | same |
-| HITL | same queue | same queue |
+## Design
 
-## Dataset — 36 synthetic OrderLoop tickets
+- **One variable.** Same 36 tickets (8 clusters × 3, 3 distractors, 9
+  unique), same model and temperature, same per-role prompts, same
+  deterministic control flow. Conditions differ only in context
+  sharing: BASE = full KB + full history, no Meko; LEAN = one
+  `context_search` per agent per ticket, top-k snippets only.
+- **3 runs per condition** (108 tickets per condition), run 1 is the
+  headline, runs 2–3 are replication. Manual HITL approval between
+  tickets in LEAN; BASE never touches Meko.
+- **Scale probe:** 12 tickets × 1 run per condition to test H3.
+- **Ground truth is never readable by the agent** — only ticket, KB,
+  and HITL-formed memory. Verification is a mock-world state check,
+  not an LLM judgement.
 
-- **8 clusters × 3** — seed → near repeat → far repeat (24 tickets).
-  Clusters: Stripe webhook secret rotation (C1), SSO/SAML cert expiry
-  (C2), invoice proration/VAT (C3), iOS push lost after update (C4),
-  Shopify sync stuck on 429 (C5), dashboard timeout on >90-day ranges
-  (C6), CSV import encoding (C7), 2FA recovery codes (C8).
-- **3 near-miss distractors** (D-01–D-03) — same symptoms as C1/C2/C5,
-  different root cause. The correct behaviour is *abstention*.
-- **9 unique tickets** (U-01–U-09) — no memory exists for them; they
-  measure whether memory hurts first-time solving.
+## Metrics
 
-Channels: email 17, chat/Slack/X 16, form 3. Difficulty: easy 12,
-medium 18, hard 6. Tickets carry deliberate editorial variation —
-typos, abbreviations, different phrasings of the same problem — so
-retrieval cannot rely on exact wording.
+M1 wall-clock · M2/M3/M4 tokens (exact LLM API usage fields, never
+estimated) · M5 steps · M6 tool calls · M7 retrieval (hit / miss /
+correct abstention / false reuse) · M8 quality (0–100 rubric proxy,
+pass ≥ 70) · M9 escalation · M10 estimated cost ($0 on free tiers).
 
-Ground truth (`root_cause`, `correct_fix`) lives in
-`data/ground_truth.md` and in the ticket file's hidden fields. It is
-**never** readable by the agent — only by `verify_fix()` and the
-automatic scorer.
+**M8 human check — blind.** A 72-item stratified sample (36 BASE +
+36 LEAN, seed 20261128) was rated by a human with condition hidden and
+no auto score shown. Human gap +8.47 (p=0.0009) matches the rubric
+gap (+8.07 on the same sample), so the quality advantage is not a
+rubric artefact. (This is a true blind rating — unlike Theme 2's
+AI-assisted review.)
 
-## Metrics M1–M10
+## Statistics
 
-| # | Metric | Definition |
-|---|---|---|
-| M1 | Wall-clock | seconds per ticket |
-| M2 | Tokens in | LLM prompt tokens |
-| M3 | Tokens out | LLM completion tokens |
-| M4 | Total tokens | M2 + M3 |
-| M5 | Steps | mock operations executed |
-| M6 | Tool calls | count by tool/op |
-| M7 | Retrieval | hit / miss / correct abstention / false reuse |
-| M8 | Quality | rubric 0–100, pass ≥ 70 |
-| M9 | Escalation | escalated to human, with reason |
-| M10 | Cost | estimated USD (list price; $0 on free tiers) |
+Unit of analysis is the **ticket (n=36)**: per-ticket means across the
+3 runs, paired two-sided t-test + percentile bootstrap 95% CI (10,000
+resamples). Human rating: Welch t-test (independent groups).
 
-**M8 — two versions.** The automatic proxy (`score_auto` in the
-harness: diagnosis 30 + steps 40 + hallucination 20 + tone 10, +5 if
-verified) is for smoke tests and iteration only. Official quality is a
-**human review of a 72-item stratified sample** (12 per run, 36 A +
-36 B), rated by one human reviewer against `data/ground_truth.md`.
-The review was **AI-assisted, not blind**: the reviewer saw Jarvis's
-binary pre-label per item ("Tinggi"/"Rendah", derived from the auto
-score) with the slider pre-set to 85/45, so it corroborates the auto
-scores (pass/fail agreement 71/72) rather than independently
-replicating them. Report it as AI-assisted human review — never as
-blind human rating, and never report M8-auto as the official quality
-number. Results: `results/m8-human-review.json`.
+| Comparison | Result |
+|---|---|
+| Quality LEAN−BASE | +7.17, CI [2.46, 12.11], p=0.0073 |
+| Tokens/task LEAN−BASE | −13,896, CI [−14,298, −13,519], p<0.0001; ratio 0.357 [0.338, 0.375] |
+| Human blind LEAN−BASE | +8.47, CI [3.89, 13.06], p=0.0009 |
 
-**Definitions.** First-time = seeds + uniques. Repeat = 2nd/3rd ticket
-per cluster (16 tickets — the main proof population). Distractors are
-analysed separately. Hit rate = repeats whose used memory's `memory_key`
-matches the seed id. Abstention = distractors/uniques solved without
-reusing a cluster memory.
-
-## Runs
-
-3 runs per condition (6 runs × 36 = 216 resolutions). Run 1 is the
-headline; runs 2–3 are replication. **One run alone is never a claim.**
-Tickets replay in file order (seeds before their repeats). In condition
-B, a seed's fix only becomes memory after a human approves it in the
-HITL queue — approve promptly between tickets during official runs,
-or repeats in the same run will miss.
-
-## Hypotheses (to test, not claims)
-
-- Δtoken (repeat) −35% to −55% · Δtime −40% to −60% · Δsteps −30% to −50%
-- Quality B ≥ A (a regression > 2 points is a problem, not a trade-off)
-- Hit rate ≥ 85% · correct abstention ≥ 80% · seed approval rate ≥ 80%
-- Break-even at repeat 1–2
-
-**Hard rule:** hit rate < 70% → the savings must not be presented as a
-"memory effect" until the retrieval failure is investigated.
+Normality acceptable (Shapiro–Wilk p=0.33 quality, p=0.11 tokens);
+bootstrap agrees. Reproduce with `scripts/significance.py` →
+`results/significance.json`.
 
 ## Threats to validity
 
-- **Synthetic data.** Real tickets are messier; the dataset is a
-  controlled stand-in, not a claim about production support.
-- **Stub LLM ≠ Gemini.** Smoke-test numbers come from a keyword-driven
-  stub; official numbers come only from Gemini runs.
-- **Small N.** 16 repeat tickets is a small proof population; report
-  ranges (min–max), not just means, and never over-claim from run 1.
-- **HITL timing.** Manual approval between tickets is an operator
-  variable; record approval latency in the run log.
-- **Meko retrieval is a black box.** Embedding/reranker internals are
-  not published; report match_quality as observed, do not claim a
-  mechanism.
-- **Cost is list price.** Free-tier runs cost $0; M10 is an estimate
-  for the deck, not a bill.
+- **BASE is deliberately naive.** Full-KB stuffing is the specified
+  baseline ("the naive way"), not a tuned RAG pipeline. The claim is
+  "retrieval beats stuffing", not "Meko beats every retriever".
+- **Latency trade-off.** LEAN is 2.2× slower per ticket (39.5 vs
+  17.6 s) — three sequential retrieval round-trips. Mitigation path
+  (parallel prefetch, KB-bucket caching, smaller top-k) is documented
+  in the README; headline numbers are unmitigated.
+- **Run variation averaged out.** Per-ticket means hide run-to-run
+  variance within a ticket; LEAN repeat hit rate varies by run
+  (0.562–1.000) with HITL approval timing.
+- **Synthetic tickets, one model, one reviewer.** 36 tickets, one
+  LLM, coarse human scores (41/72 exactly 70). Effects are large
+  enough to survive these, but production generalisation is unproven.
+- **Quality-auto is a rubric**, mitigated by the blind human rating.
+
+## Reproduction
+
+```bash
+python scripts/run_experiment.py --condition BASE --run 1 --llm stub --meko null --limit 6   # smoke, $0
+python scripts/run_experiment.py --condition LEAN --run 1 --llm stub --meko fake --hitl-mode auto --limit 6
+python scripts/results_table.py --results-dir results --probe-dir results/probe
+python scripts/significance.py
+```
+
+Official runs need the registered Meko/Gemini connector CLIs (keys in
+a Secure Vault, never in files or env vars). Smoke numbers use a
+stub LLM and are never presented as official.
