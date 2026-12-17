@@ -29,6 +29,8 @@ abstention where it would hurt.
 
 ## Live demo
 
+**Demo video:** [docs/videos/demo.mp4](docs/videos/demo.mp4) — 4-minute narrated walkthrough (problem, setup, results, honest costs).
+
 Live static demo (results, charts, methodology): https://rambbani-orderloop-lean-memory.static.hf.space/ — hosted as a free Hugging Face Static Space from `hf-static/` in this repo. GitHub Pages mirror: https://rambbani97.github.io/orderloop-lean-memory/demo.html. Meko depth evidence (decision traces, token tracking, artifacts): [docs/MEKO_DEPTH.md](docs/MEKO_DEPTH.md).
 
 The demo runs with the stub LLM + FakeMeko (no credentials, $0), so anyone
