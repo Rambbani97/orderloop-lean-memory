@@ -1,116 +1,86 @@
-# Architecture
-
-OrderLoop Memory — ContextCon Theme 2: Never Solve It Twice.
+# Architecture — OrderLoop Lean Memory (Challenge 8)
 
 ## What it is
 
-A support-agent system for **OrderLoop**, a fictional SaaS for order,
-inventory and fulfilment management. Two agents share one Meko datapack as
-collective memory. The experiment is an A/B: condition A (no memory) vs
-condition B (one `context_search` per ticket before solving).
+A three-agent support pipeline (Triage → Specialist → Verifier) over a
+mock OrderLoop world, built to answer one question: does shared memory
+*save* tokens? The only variable between conditions is how context is
+shared:
+
+- **BASE** — no Meko. Every agent receives the FULL knowledge base (all
+  12 articles) plus the FULL conversation history so far. This is the
+  naive way most multi-agent systems hand off context today.
+- **LEAN** — each agent retrieves only what is relevant for its own
+  step: exactly one Meko `context_search` per agent per ticket (3 per
+  ticket), before that agent acts. Prompts carry top-k snippets, not
+  the whole KB.
+
+Same 36 tickets, same model (`gemini-3.5-flash-lite`, temperature 0),
+same prompts per role, same deterministic control flow. Tokens are
+exact counts from the LLM API usage fields.
+
+## Pipeline
+
+```
+ticket ──► Triage ──► Specialist ──► Verifier ──► reply + verified fix
+              │            │             │
+              │ 1 context_search per agent (LEAN only, before its step)
+              ▼            ▼             ▼
+          Meko datapack: memory (HITL-approved fixes) + KB (12 articles)
+```
+
+- **Triage** classifies the ticket and searches memory first; on a
+  repeat it can reuse a fix another agent wrote.
+- **Specialist** diagnoses and executes fix ops against the mock
+  world (`app/mock_orderloop.py`).
+- **Verifier** checks the world state (secret updated, test event
+  200, …) — `verified` is a state check, not the LLM's opinion.
+
+The LLM only plans; plain code executes ops, enforces the protocol
+(one search per agent, ground truth never readable), and scores.
+
+## Memory lifecycle
+
+1. A fix that passes verification is proposed to the HITL queue
+   (`app/hitl.py`, JSON-backed with an audit log).
+2. A human approves or rejects it. Agents never approve their own
+   fixes.
+3. Approved fixes are written with `memory_add` (metadata: ticket,
+   cluster, memory key, agent, approver) and become retrievable by
+   every agent via `context_search` — cross-agent reuse needs no
+   `memory_promote` step (verified in the Theme 2 spike).
+4. Look-alike tickets must **abstain**: retrieval hits are re-ranked
+   so agent-stored fixes outrank auto-extracted facts
+   (`prefer_fix_memories`), and the agent must match the root cause
+   before reusing.
+
+## Why LEAN is cheaper *and* better here
+
+BASE pays the full-KB cost on every ticket (21,609 tokens/task,
+scale-independent) and the stuffed context dilutes the relevant
+article — quality 67.32, verified rate 0.102. LEAN pays retrieval
+latency instead (39.5 vs 17.6 s/ticket) but each agent reasons over a
+short, relevant context: 7,714 tokens/task (2.8× fewer), quality
+74.49 (+7.17, p=0.0073), verified rate 0.324. The 12-ticket scale
+probe shows the saving grows with scale (2.49× at 12 tickets → 2.80×
+at 36) because memory fills while BASE's per-ticket cost never drops.
 
 ## Components
 
-```
-                    ┌────────────────────┐
-                    │  Demo server (FastAPI)
-                    │  inbox · trace · HITL · metrics
-                    └──────┬─────────────┘
-                           │ runs tickets through
-                    ┌──────▼─────────────┐
-                    │  Harness            │  replay in file order
-                    │  - protocol checks  │  A: zero Meko calls
-                    │  - M1–M10 metrics   │  B: search before any fix op
-                    │  - HITL proposals   │  ground truth never to agent
-                    └──────┬─────────────┘
-              ┌────────────┼────────────┐
-       ┌──────▼───┐ ┌─────▼────┐ ┌────▼───────┐
-       │ Triage   │ │Specialist│ │ Mock       │
-       │ agent    │ │ agent    │ │ OrderLoop  │
-       └────┬─────┘ └────┬─────┘ └────────────┘
-            │  search (B)│  execute + verify
-       ┌────▼────────────▼────┐
-       │  Meko datapack       │  context_search / memory_add
-       │  + local KB          │  (condition A: local KB only)
-       └──────────────────────┘
-```
+| File | Role |
+|---|---|
+| `app/agents.py` | Triage + Specialist + Verifier, deterministic loop |
+| `app/harness.py` | A/B replay, protocol enforcement, HITL proposals, scoring |
+| `app/meko_client.py` | Meko MCP client + FakeMeko/NullMeko test doubles |
+| `app/mock_orderloop.py` | in-process OrderLoop world + verification checks |
+| `app/hitl.py` | human approval queue + audit log |
+| `app/server.py` | FastAPI demo dashboard (stub + FakeMeko, $0) |
+| `scripts/build_static_site.py` | builds the static results demo |
+| `scripts/results_table.py`, `scripts/significance.py` | aggregation + statistics from run JSONLs |
 
-## Agents — deterministic loop, LLM only plans
+## Demo surfaces
 
-Control flow is plain code, not an agent framework:
-
-1. **Triage** (`orderloop-triage`) receives the sanitised ticket.
-   Condition B: exactly one `context_search` (query = subject + body).
-   Condition A: local KB search only.
-2. The LLM returns a **structured JSON plan** — diagnosis, steps, actions,
-   confidence, `needs_human`. It does not call tools itself.
-3. If `needs_human` or confidence < 0.6, Triage hands off to the
-   **Specialist** (`orderloop-specialist`), which re-plans with the same
-   retrieved context and executes.
-4. Actions run against the in-process mock (`app/mock_orderloop.py`).
-   Every op is verified by `verify_fix()` against the ticket's root cause —
-   verification is scorer-only, never shown to the agent.
-5. The final answer is the plan's `final_answer` plus what was executed.
-
-The LLM is Google Gemini (free tier, one locked model, temperature 0).
-`StubLLM` is a deterministic test double used for smoke tests; it builds
-plans from prompt keywords only and never reads ground truth.
-
-## Memory — the part that matters
-
-- **One datapack per run** (`orderloop-run-b1/b2/b3`), one shared datapack
-  for the demo. Two agents, two `agent_id`s, one datapack — the brief
-  requires demoing an agent reusing a fix learned by a *different* agent.
-- **One `context_search` per ticket** in condition B, enforced by the
-  harness. No separate `memory_search` / `knowledgebase_search` calls.
-- **Only human-approved fixes become memory.** After each first-time
-  ticket, the fix is proposed to the HITL queue (`app/hitl.py`, JSON-backed
-  with an audit log). A human approves (dashboard) or rejects with a
-  reason (too specific / duplicate / wrong fix / sensitive). Agents never
-  approve their own fixes; human-escalation fixes are labelled
-  `source: human-escalation`.
-- Memory text is generic and customer-agnostic (diagnosis + steps +
-  verification), with metadata `ticket_id`, `cluster`, `memory_key`
-  (the seed ticket id), `source`, `agent`, `approved_by`.
-- **Retrieval hit** = the used memory's `memory_key` equals the ticket's
-  seed id. A repeat that reuses a memory from the wrong cluster is a
-  **false reuse**; a distractor solved without touching a memory is a
-  **correct abstention**.
-
-## Mock OrderLoop
-
-In-process deterministic world: orders, webhooks, SAML, billing, push,
-Shopify sync, reports, CSV import, 2FA, API usage, GDPR, accounts.
-`execute(op, args)` runs the fix operation and records state;
-`verify_fix(ticket)` checks the root-cause condition per cluster.
-Customer-only actions are named `customer_*` — the agent instructs, the
-mock models the customer confirming. The mock is scorer-only knowledge:
-the agent sees op names and results, never the recipes.
-
-## Demo server
-
-FastAPI (`app/server.py`) + vanilla JS (`static/index.html`):
-
-- **Inbox** — the 36 tickets exactly as the agent sees them (sanitised).
-- **Live Trace** — run one ticket, see the trace, tokens, retrieval class.
-- **HITL Queue** — approve/reject fixes into memory.
-- **Metrics** — A vs B summary tables from the latest run files.
-
-The server runs the same harness as the CLI; a run started from the
-dashboard writes the same `results/run-*.jsonl` files.
-
-## Tech choices
-
-Python 3.12, hand-rolled loop (no agent framework — the flow is small
-enough that a framework would hide the protocol), `mcp` package for the
-Meko client, FastAPI + vanilla HTML/JS for the demo, pandas/matplotlib
-for charts, pytest for tests. Deployed later on Render free tier; the
-public repo is `orderloop-memory`.
-
-## What is NOT in scope
-
-- No real customer data, no real OrderLoop — everything is synthetic.
-- No autonomous memory writes, no bulk approve, no memory dedup by the
-  agent (duplicates are a HITL rejection reason).
-- No paid LLM calls in official runs (Gemini free tier); no Meko quota
-  beyond the free tier (see `docs/MEKO_USAGE.md`).
+- Static results demo (always on): https://rambbani-orderloop-lean-memory.static.hf.space/
+- Local dashboard: `python -m app.server` (stub LLM + FakeMeko, no
+  credentials).
+- Render blueprint (`render.yaml`) for the interactive dashboard.
