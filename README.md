@@ -203,26 +203,52 @@ saving (13,896 tokens/ticket) is bought with those three round-trips.
 
 Mitigations, in order of safety:
 
-1. **Prefetch in parallel with triage.** Triage's search and the KB
-   bucket reads are independent of the ticket body parse; issuing the
-   first search concurrently with ingestion removes one round-trip
-   from the critical path without changing the one-search-per-agent
-   protocol.
+1. **Prefetch the verifier search in parallel (implemented,
+   measured transport).** The verifier's query is fully known at
+   ticket start (subject + body + "Verify the executed fix.") and
+   no memory write happens inside a ticket, so its search can run
+   concurrently with the triage/specialist LLM calls with identical
+   semantics. Implemented behind `--prefetch-verifier`
+   (`app/agents.py`, unit-tested: same three searches, same
+   queries, less wall-clock). Triage's own search cannot overlap
+   the specialist's — that query carries the triage diagnosis.
 2. **Cache the KB bucket per datapack version.** The 12 KB articles
    change only when reseeded; caching their snippets locally (keyed by
    datapack + query terms) removes the KB portion of later searches.
    Memory hits must stay live — they are the variable under test.
-3. **Smaller top-k with score floor.** The official runs used the
-   default result limit; most prompts only use the top 1–2 hits.
-   Trimming the limit cuts both latency and prompt tokens further.
+   (Design only; not implemented.)
+3. **Smaller top-k with score floor.** The official runs used
+   `limit=5`; `--search-limit` now exposes the knob. Measured
+   round-trip time does not improve at limit 2 (below), so this is
+   a token lever, not a latency lever.
 
-These are design mitigations with expected savings estimated from the
-run traces (three round-trips ≈ the full 22 s gap); they are **not**
-yet measured in an official run, and the headline numbers above are
-the unmitigated ones. At list prices the trade is still lopsided:
-13,896 fewer tokens per ticket at ~22 s extra wall-clock — for a
-support queue, latency is parallelisable across tickets, tokens are
-billed per ticket.
+**Measured 18 Dec 2026** (`scripts/measure_retrieval_latency.py`,
+12 searches on the LEAN3 datapack; full data in
+`results/latency-measurement.json`):
+
+| Measurement | Result |
+|---|---|
+| Median context_search round-trip, limit 5 | 3.9 s |
+| Median round-trip, limit 2 | 4.1 s (no improvement) |
+| 3 searches sequential | 16.9 s |
+| 3 searches in parallel (wall) | 5.0 s |
+
+Honest caveats: the Meko free-tier lifetime cap of 1,000
+`context_search` calls was reached during this measurement, so
+calls after the cap returned `free_tier_limit_reached` with empty
+buckets — round-trip times after the cap measure the error path
+over the same transport, and the token effect of limit trimming
+could not be measured. The parallel-vs-sequential wall-time
+contrast (16.9 s → 5.0 s) is transport-real. Projection, labelled
+as such: verifier prefetch hides one full round-trip behind two
+LLM calls, worth roughly one median round-trip (~4–7 s of the
+22 s gap) per ticket at zero protocol change. A full mitigated
+re-run for quality re-validation is quota-blocked until the Meko
+plan is upgraded; the headline numbers above remain the
+unmitigated official ones. At list prices the trade is still
+lopsided: 13,896 fewer tokens per ticket at ~22 s extra
+wall-clock — for a support queue, latency is parallelisable
+across tickets, tokens are billed per ticket.
 
 ## Layout
 

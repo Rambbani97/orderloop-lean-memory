@@ -159,6 +159,15 @@ class AgentContext:
     history: list = field(default_factory=list)
     # Short handoff summaries (LEAN mode): one line per prior agent.
     handoff: dict = field(default_factory=dict)
+    # Latency mitigations (default OFF — official runs unchanged):
+    # prefetch_verifier issues the verifier's context_search in a thread
+    # at pipeline start. The verifier query is static (subject + body +
+    # "Verify the executed fix.") and no memory write happens inside a
+    # ticket, so the prefetched result is identical to the sequential
+    # one; the round-trip overlaps the triage/specialist LLM calls.
+    prefetch_verifier: bool = False
+    search_limit: int = 5
+    _prefetch_futures: dict = field(default_factory=dict)
 
     def log(self, event: str, detail: dict | None = None) -> None:
         self.trace.append({"event": event, **(detail or {})})
@@ -297,11 +306,18 @@ def assemble_context(agent_name: str, agent_id: str, view: dict,
     query = f"{view['subject']}\n{view['body']}"
     if query_extra:
         query += f"\n{query_extra}"
-    search = ctx.meko.context_search(query, limit=5,
-                                     conversation_id=ctx.conversation_id,
-                                     agent_id=agent_id)
-    ctx.log("context_search", {"agent": agent_name,
-                               "match_quality": search.get("match_quality")})
+    future = ctx._prefetch_futures.pop(agent_name, None)
+    if future is not None:
+        search = future.result()
+        ctx.log("context_search", {"agent": agent_name,
+                                   "match_quality": search.get("match_quality"),
+                                   "prefetched": True})
+    else:
+        search = ctx.meko.context_search(query, limit=ctx.search_limit,
+                                         conversation_id=ctx.conversation_id,
+                                         agent_id=agent_id)
+        ctx.log("context_search", {"agent": agent_name,
+                                   "match_quality": search.get("match_quality")})
     mem_hits = (search.get("buckets") or {}).get("memory", []) or []
     mem_hits = prefer_fix_memories(mem_hits)
     if isinstance(search.get("buckets"), dict):
@@ -466,6 +482,22 @@ def run_pipeline(view: dict, ctx: AgentContext, full_ticket: dict,
     triage = TriageAgent(ctx.llm)
     specialist = SpecialistAgent(ctx.llm)
     verifier = VerifierAgent(ctx.llm)
+
+    if ctx.condition == CONDITION_LEAN and ctx.prefetch_verifier:
+        # The verifier query is fully known at ticket start and memory
+        # state cannot change inside a ticket (HITL writes happen
+        # between tickets), so issue its search now, in parallel with
+        # the triage/specialist LLM calls. assemble_context consumes
+        # the future; the search itself is identical to the sequential
+        # one (same query, limit, conversation, agent id).
+        from concurrent.futures import ThreadPoolExecutor
+        vquery = f"{view['subject']}\n{view['body']}\nVerify the executed fix."
+        pool = ThreadPoolExecutor(max_workers=1)
+        ctx._prefetch_futures["verifier"] = pool.submit(
+            ctx.meko.context_search, vquery, limit=ctx.search_limit,
+            conversation_id=ctx.conversation_id,
+            agent_id=verifier.agent_id)
+        pool.shutdown(wait=False)
 
     t = triage.handle(view, ctx)
     if pace_s:

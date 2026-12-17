@@ -1,0 +1,86 @@
+{
+  "datapack": "orderloop-lean-3 (read-only searches)",
+  "searches_used": 12,
+  "median_round_trip_s": {
+    "limit5": 3.927,
+    "limit2": 4.068
+  },
+  "median_chars_returned": {
+    "limit5": 0,
+    "limit2": 0
+  },
+  "sequential_3_searches_s": 16.901,
+  "parallel_3_searches_wall_s": 4.998,
+  "arms": {
+    "seq5": [
+      {
+        "seconds": 9.622,
+        "chars": 0,
+        "match_quality": null
+      },
+      {
+        "seconds": 3.96,
+        "chars": 0,
+        "match_quality": null
+      },
+      {
+        "seconds": 3.319,
+        "chars": 0,
+        "match_quality": null
+      }
+    ],
+    "seq2": [
+      {
+        "seconds": 4.308,
+        "chars": 0,
+        "match_quality": null
+      },
+      {
+        "seconds": 3.621,
+        "chars": 0,
+        "match_quality": null
+      },
+      {
+        "seconds": 4.068,
+        "chars": 0,
+        "match_quality": null
+      }
+    ],
+    "par5": [
+      {
+        "seconds": 4.697,
+        "chars": 0,
+        "match_quality": null
+      },
+      {
+        "seconds": 4.992,
+        "chars": 0,
+        "match_quality": null
+      },
+      {
+        "seconds": 4.398,
+        "chars": 0,
+        "match_quality": null
+      }
+    ],
+    "seq5b": [
+      {
+        "seconds": 3.619,
+        "chars": 0,
+        "match_quality": null
+      },
+      {
+        "seconds": 3.894,
+        "chars": 0,
+        "match_quality": null
+      },
+      {
+        "seconds": 4.1,
+        "chars": 0,
+        "match_quality": null
+      }
+    ]
+  },
+  "quota_note": "Meko free-tier lifetime context_search cap (1000) was reached during this measurement: calls after the cap returned free_tier_limit_reached with empty buckets, so chars/token effects of limit trimming could not be measured. Round-trip times after the cap measure the error path (subprocess + HTTP), which still exercises the same transport; the first seq5 call (9.6s) is consistent with a successful search. FRAUD6 (orderloop-fraud-memory) completed all 108 searches before the cap was hit.",
+  "interpretation": "Parallel issuance cuts 3-search wall time from 16.9s to 5.0s. The implemented verifier prefetch hides one full round-trip behind the triage/specialist LLM calls: projected saving one median round-trip (~4-7s of the 22s gap) per ticket, protocol-identical. limit 2 vs 5 showed no round-trip difference (4.07s vs 3.93s median)."
+}

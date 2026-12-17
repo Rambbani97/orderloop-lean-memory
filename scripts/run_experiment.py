@@ -80,6 +80,13 @@ def main() -> int:
                         help="resume from this ticket id: skip all earlier "
                              "tickets in dataset order")
     parser.add_argument("--results-dir", default=str(PROJECT_ROOT / "results"))
+    parser.add_argument("--prefetch-verifier", action="store_true",
+                        help="latency mitigation: issue the verifier's "
+                             "context_search in parallel with the "
+                             "triage/specialist steps (identical query; "
+                             "default off — official runs unchanged)")
+    parser.add_argument("--search-limit", type=int, default=5,
+                        help="context_search result limit (official runs: 5)")
     args = parser.parse_args()
 
     if args.condition == "BASE" and args.meko in ("real", "fake"):
@@ -105,7 +112,9 @@ def main() -> int:
                       meko=meko, kb=kb, hitl=hitl, hitl_mode=args.hitl_mode,
                       results_dir=args.results_dir,
                       model=getattr(llm, "model", "stub-llm/1.0"),
-                      limit=args.limit, llm_pace_s=args.llm_pace)
+                      limit=args.limit, llm_pace_s=args.llm_pace,
+                      prefetch_verifier=args.prefetch_verifier,
+                      search_limit=args.search_limit)
     # --- crash-resume: compute which tickets are already recorded ------
     # A crashed run always completes a prefix of the dataset in order, so
     # --resume requires exactly that; anything else means the JSONL does

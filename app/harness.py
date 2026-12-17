@@ -289,6 +289,8 @@ class Harness:
     limit: int | None = None
     verbose: bool = True
     llm_pace_s: float = 0.0  # seconds between agent LLM calls (anti-429)
+    prefetch_verifier: bool = False  # latency mitigation (default off)
+    search_limit: int = 5  # context_search result limit (official: 5)
 
     def __post_init__(self) -> None:
         self.results_dir = Path(self.results_dir)
@@ -348,7 +350,9 @@ class Harness:
         view = sanitize_ticket(ticket)
         ctx = AgentContext(condition=self.condition, meko=self.meko, kb=self.kb,
                            mock=mock, llm=self.llm, agent_id="orderloop-triage",
-                           conversation_id=f"{self.run_id}-{ticket['id']}")
+                           conversation_id=f"{self.run_id}-{ticket['id']}",
+                           prefetch_verifier=self.prefetch_verifier,
+                           search_limit=self.search_limit)
 
         calls_before = len(getattr(self.meko, "calls", []) or [])
         result = run_pipeline(view, ctx, full_ticket=ticket,
